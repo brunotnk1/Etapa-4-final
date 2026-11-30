@@ -11,6 +11,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Link href="/" className="hover:underline">Início</Link>
             <Link href="/maquinas" className="hover:underline">Máquinas</Link>
             <Link href="/os/nova" className="hover:underline">Nova OS</Link>
+            <Link href="/clientes" className="hover:underline">Clientes</Link>
           </nav>
         </header>
         <main className="mx-auto max-w-5xl p-6">{children}</main>
