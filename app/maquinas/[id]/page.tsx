@@ -120,8 +120,12 @@ async function Ficha({ params }: Props) {
                   Enviar fotos
                 </button>
               </form>
-            </div>
-          ))
+            
+        <Link href={`/os/${os.numero}/relatorio`} className="text-sm font-medium text-blue-700 hover:underline">
+  Relatório
+</Link>  
+        </div>
+        ))
         )}
       </section>
     </div>
