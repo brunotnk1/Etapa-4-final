@@ -38,6 +38,15 @@ export default function PaginaClientes() {
       <Suspense fallback={<p className="text-gray-500">Carregando clientes...</p>}>
         <ClientesDoBanco />
       </Suspense>
-    </div>
+   
+   
+      <button>
+        <a href="/clientes/novo" className="rounded-lg bg-green-700 px-5 py-2 font-semibold text-white hover:bg-green-800">
+          Adicionar cliente
+        </a>
+      </button>
+     </div>
+
+
   );
 }

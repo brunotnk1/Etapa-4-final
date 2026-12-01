@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 import type { Maquina } from "@/tipos";
 
 // Componente que busca as máquinas no banco
-async function MaquinasDoBanco() {
+export async function MaquinasDoBanco() {
 await connection();
 
   const registros = await prisma.maquina.findMany({
@@ -31,6 +31,12 @@ export default function PaginaMaquinas() {
       <Suspense fallback={<p className="text-gray-500">Carregando máquinas...</p>}>
         <MaquinasDoBanco />
       </Suspense>
+<button>
+        <a href="/maquinas/novo" className="rounded-lg bg-green-700 px-5 py-2 font-semibold text-white hover:bg-green-800">
+          Adicionar máquina
+        </a>
+      </button>
+
     </div>
   );
 }
