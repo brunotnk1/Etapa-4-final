@@ -44,6 +44,7 @@ model OrdemServico {
   maquina     Maquina  @relation(fields: [maquinaId], references: [id])
   maquinaId   String
   itens       ItemOS[]
+    fotos       Foto[]
 }
 
 model ItemOS {
@@ -51,6 +52,15 @@ model ItemOS {
   problema    String
   servico     String
   status      String       @default("Resolvido")
+  ordem       OrdemServico @relation(fields: [ordemNumero], references: [numero], onDelete: Cascade)
+  ordemNumero String
+}
+
+model Foto {
+  id          Int          @id @default(autoincrement())
+  arquivo     String
+  legenda     String?
+  criadoEm    DateTime     @default(now())
   ordem       OrdemServico @relation(fields: [ordemNumero], references: [numero], onDelete: Cascade)
   ordemNumero String
 }

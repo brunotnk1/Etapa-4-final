@@ -37,7 +37,7 @@ export default function ListaMaquinas({ maquinas }: ListaMaquinasProps) {
         {filtradas.length === 0 ? (
           <p className="text-gray-500">Nenhuma máquina encontrada.</p>
         ) : (
-          filtradas.map((m) => <CardMaquina key={m.id} maquina={m} ordens={[]} />)
+          filtradas.map((m) => <CardMaquina key={m.id} maquina={m} />)
         )}
       </div>
     </section>

@@ -1,23 +1,22 @@
 "use client";
+
 import { useState, type FormEvent } from "react";
-import { maquinas } from "@/dados";
-import type { Item, OrdemServico, Status, StatusItem } from "@/tipos";
+import { criarOrdem } from "@/app/os/actions";
+import type { Item, Maquina, Status, StatusItem } from "@/tipos";
 
 type FormNovaOSProps = {
-  onSalvar: (ordem: OrdemServico) => void;
-  proximoNumero: string;
+  maquinas: Maquina[];
 };
 
 function linhaVazia(): Item {
   return { id: crypto.randomUUID(), problema: "", servico: "", status: "Resolvido" };
 }
 
-// Classes repetidas em vários campos: guardadas numa variável pra não repetir
 const estiloCampo = "mt-1 w-full rounded-lg border px-3 py-2";
 const estiloLabel = "block text-sm font-medium text-gray-700";
 
-export default function FormNovaOS({ onSalvar, proximoNumero }: FormNovaOSProps) {
-  const [maquinaId, setMaquinaId] = useState(maquinas[0].id);
+export default function FormNovaOS({ maquinas }: FormNovaOSProps) {
+  const [maquinaId, setMaquinaId] = useState("");
   const [data, setData] = useState("");
   const [tecnico, setTecnico] = useState("");
   const [status, setStatus] = useState<Status>("Concluído");
@@ -25,8 +24,9 @@ export default function FormNovaOS({ onSalvar, proximoNumero }: FormNovaOSProps)
   const [diagnostico, setDiagnostico] = useState("");
   const [observacoes, setObservacoes] = useState("");
   const [itens, setItens] = useState<Item[]>([
-  { id: "linha-inicial", problema: "", servico: "", status: "Resolvido" },
-]);
+    { id: "linha-inicial", problema: "", servico: "", status: "Resolvido" },
+  ]);
+
   function adicionarItem() {
     setItens([...itens, linhaVazia()]);
   }
@@ -39,43 +39,33 @@ export default function FormNovaOS({ onSalvar, proximoNumero }: FormNovaOSProps)
     setItens(itens.map((item) => (item.id === id ? { ...item, [campo]: valor } : item)));
   }
 
-  function salvar(e: FormEvent) {
+  async function salvar(e: FormEvent) {
     e.preventDefault();
 
-    onSalvar({
-      numero: proximoNumero,
+    await criarOrdem({
       maquinaId,
       data,
       tecnico,
       status,
-      pendencia: status === "Concluído" ? "Nenhuma" : pendencia,
+      pendencia,
       diagnostico,
       observacoes,
-      itens: itens.filter((item) => item.problema || item.servico),
+      itens: itens.map((i) => ({ problema: i.problema, servico: i.servico, status: i.status })),
     });
-
-    setTecnico("");
-    setStatus("Concluído");
-    setPendencia("");
-    setDiagnostico("");
-    setObservacoes("");
-    setItens([linhaVazia()]);
   }
 
   return (
     <form onSubmit={salvar} className="space-y-5 rounded-lg border bg-white p-6 shadow-sm">
-      <h2 className="text-lg font-bold">
-        Nova OS <span className="text-blue-700">{proximoNumero}</span>
-      </h2>
+      <h2 className="text-lg font-bold">Nova OS</h2>
 
-      {/* Dados do atendimento: 3 colunas em tela média ou maior */}
       <div className="grid gap-4 sm:grid-cols-3">
         <label className={estiloLabel}>
           Máquina
-          <select className={estiloCampo} value={maquinaId} onChange={(e) => setMaquinaId(e.target.value)}>
+          <select required className={estiloCampo} value={maquinaId} onChange={(e) => setMaquinaId(e.target.value)}>
+            <option value="">Escolha a máquina...</option>
             {maquinas.map((m) => (
               <option key={m.id} value={m.id}>
-                {m.id} - {m.modelo}
+                {m.id} - {m.modelo} ({m.cliente})
               </option>
             ))}
           </select>
@@ -92,7 +82,6 @@ export default function FormNovaOS({ onSalvar, proximoNumero }: FormNovaOSProps)
         </label>
       </div>
 
-      {/* Linhas de serviço */}
       <div>
         <p className={estiloLabel}>Problema encontrado → Serviço realizado</p>
         <div className="mt-1 space-y-2">
@@ -122,9 +111,8 @@ export default function FormNovaOS({ onSalvar, proximoNumero }: FormNovaOSProps)
               <button
                 type="button"
                 onClick={() => removerItem(item.id)}
-                className="rounded-lg px-3 text-xl text-gray-400 hover:bg-red-50 hover:text-red-600"
-              >
-                ×
+                className="rounded-lg px-3 text-xl text-gray-400 hover:bg-red-50 hover:text-red-600">
+                X
               </button>
             </div>
           ))}
@@ -134,7 +122,6 @@ export default function FormNovaOS({ onSalvar, proximoNumero }: FormNovaOSProps)
         </button>
       </div>
 
-      {/* Diagnóstico e observações lado a lado */}
       <div className="grid gap-4 sm:grid-cols-2">
         <label className={estiloLabel}>
           Diagnóstico
@@ -146,7 +133,6 @@ export default function FormNovaOS({ onSalvar, proximoNumero }: FormNovaOSProps)
         </label>
       </div>
 
-      {/* Status e pendência */}
       <div className="grid gap-4 sm:grid-cols-3">
         <label className={estiloLabel}>
           Status
